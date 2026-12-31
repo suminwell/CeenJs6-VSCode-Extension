@@ -101,8 +101,16 @@ jobs:
           const { getOIDCCredential } = require('@vscode/vsce/out/oidc');
           getOIDCCredential('yeceen').then(() => {
             console.log('Marketplace accepted the GitHub identity for yeceen.');
-          }).catch(() => {
-            console.error('::error::Marketplace OIDC exchange failed. Check the policy in PUBLISHING.md.');
+          }).catch(error => {
+            // Never copy response bodies or credentials to the workflow log.
+            const message = String(error?.message || '');
+            let reason = 'OIDC verification failed at an unknown stage. Check the pinned VSCE version.';
+            if (message.startsWith('GitHub Actions')) {
+              reason = 'GitHub Actions could not issue the OIDC token. Check id-token permissions.';
+            } else if (message.startsWith('Marketplace OIDC token exchange')) {
+              reason = 'Marketplace OIDC exchange failed. Check the policy in PUBLISHING.md.';
+            }
+            console.error('::error::' + reason);
             process.exitCode = 1;
           });
           NODE
