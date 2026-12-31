@@ -1,20 +1,36 @@
 # Publishing CeenJs6
 
-The Marketplace identity is `yeceen.ceenjs6`; the display name is `CeenJs6`.
-Source: https://github.com/suminwell/CeenJs6-VSCode-Extension.
+yeceen independently maintains [CeenJs6](https://github.com/suminwell/CeenJs6-VSCode-Extension)
+under the extension ID `yeceen.ceenjs6`.
+
+## Marketplace review
+
+Microsoft [removed the listing on October 22, 2026](https://github.com/microsoft/vsmarketplace/blob/652e2e4afbf7a7cd71af3fc81c86ca1d34de5a1f/RemovedPackages.md#L492)
+under the category “Impersonation”. The entry does not specify which elements
+triggered the decision. The maintainer requested a review of the original ID on December 31, 2026.
+Wait for Marketplace Support to confirm the next steps before publishing.
+The verification workflow below leaves `publish` off and uploads no extension
+to Marketplace.
+
+When merging upstream changes, check the icon, the publisher name, the short
+description and the first paragraph of the packaged README together. Keep the
+upstream attribution and license. The CeenJs6 icon in `assets/images/ceenjs6.png`
+uses a blue C with an orange run symbol. Historical release `1.0.14.1` still
+contains the upstream artwork.
 
 ## Build and verify
 
 Use Node.js 22 or later:
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm test
 npm run package
 ```
 
 Install the resulting VSIX for device acceptance. Protocol regression tests use
-simulated CeenJs6 peers; a green build alone does not prove a real-device connection.
+simulated CeenJs6 peers. Check real-device connections separately.
+
 ## Release numbering
 
 `ceen-version.json` is the source of truth. CEEN release numbers and GitHub tags

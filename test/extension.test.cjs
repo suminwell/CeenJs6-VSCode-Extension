@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -51,6 +52,18 @@ test('independent Marketplace identity and command namespace', () => {
     const { Extension } = mockExtension({ http: { createServer() { throw new Error('Import must not open listeners'); } } });
     assert.deepEqual(manifest.contributes.commands.map(c => c.command).sort(), Array.from(Extension.commands, c => `ceenjs6.${c}`).sort());
     assert.equal(manifest.contributes.configuration.properties['ceenjs6.enableHttpControl'].default, false);
+});
+
+test('the extension icon is a square PNG distinct from the upstream AutoJs6 asset', () => {
+    const icon = fs.readFileSync(path.resolve(__dirname, '..', manifest.icon));
+    assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    const width = icon.readUInt32BE(16);
+    assert.equal(width, icon.readUInt32BE(20));
+    assert.ok(width >= 128);
+
+    // AutoJs6 55bca63, assets/images/autojs6_material.png. A rename alone kept these bytes.
+    const upstreamIconHash = '4311b7103e7e3976c117f770616b68fd2a93d9fa8cb1cb296fa3e9a283bb1ee0';
+    assert.notEqual(createHash('sha256').update(icon).digest('hex'), upstreamIconHash);
 });
 
 test('unchanged scans retain state and subsequent deletions are reported', async t => {

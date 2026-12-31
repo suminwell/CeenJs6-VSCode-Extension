@@ -1,12 +1,12 @@
 {
     "name": "ceenjs6",
     "displayName": "CeenJs6",
-    "description": "使用 VSCode 开发 CeenJs6 安卓自动化脚本和项目",
+    "description": "由 yeceen 独立维护的 CeenJs6 扩展。通过局域网或 ADB 连接 Android 设备，运行脚本、同步项目并查看日志。",
     "version": "1.0.14001",
     "requiredClientVersionName": "6.7.0",
     "requiredClientVersionCode": "3804",
     "publisher": "yeceen",
-    "icon": "assets/images/ceenjs6_material.png",
+    "icon": "assets/images/ceenjs6.png",
     "repository": {
         "type": "git",
         "url": "https://github.com/suminwell/CeenJs6-VSCode-Extension.git"

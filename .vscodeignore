@@ -17,6 +17,9 @@ vsc-extension-quickstart.md
 token.txt
 package-lock.json
 test/**
+.test/**
 .github/**
+AGENTS.md
+docs/agents/**
 
 tools/*.cjs
