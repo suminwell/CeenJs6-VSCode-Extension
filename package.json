@@ -364,7 +364,7 @@
         "@types/stream-buffers": "^3.0.2",
         "@types/vscode": "1.85.0",
         "typescript": "^5.3.3",
-        "@vscode/vsce": "^3.6.2"
+        "@vscode/vsce": "4.1.1"
     },
     "dependencies": {
         "archiver": "^3.0.0",

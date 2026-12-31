@@ -61,29 +61,33 @@ release metadata; future releases follow this scheme.
 
 ## Marketplace authentication
 
-The **Publish CeenJs6** workflow runs in this repository. It uses GitHub OIDC
-and Microsoft Entra ID to authenticate as a contributor to the `yeceen`
-publisher. No stored PAT is required.
+**Publish CeenJs6** uses [Marketplace Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing).
+GitHub Actions exchanges its OIDC identity directly with Marketplace. No Azure
+subscription, Azure login or stored PAT is required.
 
-1. Restrict the GitHub environment `marketplace` to the `ceen` branch.
-2. Set the environment variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID` for
-   the managed identity that has access to the publisher.
-3. Configure a federated credential on that identity with these exact claims.
-   - Issuer `https://token.actions.githubusercontent.com`
-   - Subject `repo:suminwell@29443185/CeenJs6-VSCode-Extension@1425628197:environment:marketplace`
-   - Audience `api://AzureADTokenExchange`
+Restrict the GitHub environment `marketplace` to the `ceen` branch. Under
+[yeceen publisher settings](https://marketplace.visualstudio.com/manage/publishers/yeceen),
+create a **Trusted Publishing** policy with these exact values.
 
-After a repository rename, check the subject prefix with
-`gh api repos/suminwell/CeenJs6-VSCode-Extension/actions/oidc/customization/sub`
-using the new repository path. Update the federated credential, the workflow's
-repository check and the commands below.
+| Setting | Value |
+| --- | --- |
+| Repository owner | `suminwell` |
+| Repository | `CeenJs6-VSCode-Extension` |
+| Workflow | `publish-ceenjs6.yml` |
+| Environment | `marketplace` |
+
+If the repository, workflow or environment is renamed, update the policy
+and the workflow checks together. The workflow uses the VSCE version locked
+in the workflow revision. When upgrading VSCE, run the verification below
+to check that the non-publishing OIDC exchange is still available.
 
 ## Verify and publish
 
 Start from a reviewed commit that has reached `ceen`. The workflow accepts a
 full 40-character commit SHA, checks that it belongs to the branch history,
 runs the tests and packages the VSIX. A separate job checks the packaged ID
-and version, signs in with OIDC and verifies access to the publisher.
+and version. In verification mode it requests a short-lived Marketplace
+credential for `yeceen` and discards it without uploading the package.
 
 Run the following from this checkout to verify without publishing.
 

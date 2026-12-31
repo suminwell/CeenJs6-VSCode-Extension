@@ -92,14 +92,20 @@ jobs:
               raise SystemExit('VSIX and package metadata disagree')
           print('Verified yeceen.ceenjs6', package['version'])
           PY
-      - name: Sign in with GitHub OIDC
-        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          allow-no-subscriptions: true
-      - name: Verify access to the yeceen publisher
-        run: ./node_modules/.bin/vsce verify-pat yeceen --azure-credential
+      - name: Verify Marketplace Trusted Publishing without uploading
+        if: inputs.publish == false
+        run: |
+          # The CLI only exposes --oidc on publish. Exercise the same exchange
+          # from the pinned VSCE package and discard the short-lived credential.
+          node <<'NODE'
+          const { getOIDCCredential } = require('@vscode/vsce/out/oidc');
+          getOIDCCredential('yeceen').then(() => {
+            console.log('Marketplace accepted the GitHub identity for yeceen.');
+          }).catch(() => {
+            console.error('::error::Marketplace OIDC exchange failed. Check the policy in PUBLISHING.md.');
+            process.exitCode = 1;
+          });
+          NODE
       - name: Publish CeenJs6 to Marketplace
         if: inputs.publish == true
-        run: ./node_modules/.bin/vsce publish --packagePath artifact/ceenjs6.vsix --azure-credential
+        run: ./node_modules/.bin/vsce publish --packagePath artifact/ceenjs6.vsix --oidc
