@@ -75,7 +75,8 @@ publisher. No stored PAT is required.
 
 After a repository rename, check the subject prefix with
 `gh api repos/suminwell/CeenJs6-VSCode-Extension/actions/oidc/customization/sub`
-using the new repository path and update the federated credential.
+using the new repository path. Update the federated credential, the workflow's
+repository check and the commands below.
 
 ## Verify and publish
 

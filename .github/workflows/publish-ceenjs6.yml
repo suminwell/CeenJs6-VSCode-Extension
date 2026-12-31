@@ -17,9 +17,14 @@ permissions:
 
 jobs:
   build:
-    if: github.repository == 'suminwell/CeenJs6-VSCode-Extension' && github.ref == 'refs/heads/ceen'
     runs-on: ubuntu-latest
     steps:
+      - name: Require the CeenJs6 release branch
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != "suminwell/CeenJs6-VSCode-Extension" || "$GITHUB_REF" != "refs/heads/ceen" ]]; then
+            echo "::error::Dispatch from the ceen branch of the CeenJs6 repository"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -50,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: marketplace
     concurrency:
-      group: marketplace-publish
+      group: marketplace-${{ inputs.publish && 'publish' || 'verify' }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -80,9 +85,10 @@ jobs:
           with zipfile.ZipFile('artifact/ceenjs6.vsix') as vsix:
               package = json.loads(vsix.read('extension/package.json'))
               identity = ET.fromstring(vsix.read('extension.vsixmanifest')).find('./{*}Metadata/{*}Identity')
-          if (package['publisher'], package['name']) != ('yeceen', 'ceenjs6'):
+          expected = ('yeceen', 'ceenjs6')
+          if (package['publisher'], package['name']) != expected:
               raise SystemExit('Expected yeceen.ceenjs6')
-          if (identity.get('Publisher'), identity.get('Id'), identity.get('Version')) != ('yeceen', 'ceenjs6', package['version']):
+          if (identity.get('Publisher'), identity.get('Id'), identity.get('Version')) != (*expected, package['version']):
               raise SystemExit('VSIX and package metadata disagree')
           print('Verified yeceen.ceenjs6', package['version'])
           PY
