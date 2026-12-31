@@ -61,24 +61,45 @@ release metadata; future releases follow this scheme.
 
 ## Marketplace authentication
 
-Publisher `yeceen` already uses Microsoft Entra ID / GitHub OIDC through
-`ceendev/har-assist`'s `marketplace` environment. Its federated identity is scoped
-to that repository. `publish-ceenjs6.yml` in that repository provides the CeenJs6
-publishing entry point, reusing the existing identity without a stored PAT.
-The workflow checks out a full source commit from this repository, runs tests,
-checks the extension identity, builds the VSIX, then publishes it with VSCE.
+The **Publish CeenJs6** workflow runs in this repository. It uses GitHub OIDC
+and Microsoft Entra ID to authenticate as a contributor to the `yeceen`
+publisher. No stored PAT is required.
 
-After pushing a reviewed source commit:
+1. Restrict the GitHub environment `marketplace` to the `ceen` branch.
+2. Set the environment variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID` for
+   the managed identity that has access to the publisher.
+3. Configure a federated credential on that identity with these exact claims.
+   - Issuer `https://token.actions.githubusercontent.com`
+   - Subject `repo:suminwell@29443185/CeenJs6-VSCode-Extension@1425628197:environment:marketplace`
+   - Audience `api://AzureADTokenExchange`
+
+After a repository rename, check the subject prefix with
+`gh api repos/suminwell/CeenJs6-VSCode-Extension/actions/oidc/customization/sub`
+using the new repository path and update the federated credential.
+
+## Verify and publish
+
+Start from a reviewed commit that has reached `ceen`. The workflow accepts a
+full 40-character commit SHA, checks that it belongs to the branch history,
+runs the tests and packages the VSIX. A separate job checks the packaged ID
+and version, signs in with OIDC and verifies access to the publisher.
+
+Run the following from this checkout to verify without publishing.
 
 ```sh
-gh workflow run publish-ceenjs6.yml --repo ceendev/har-assist --ref ceen \
-  -f source_sha=FULL_40_CHARACTER_SOURCE_COMMIT
+repo=suminwell/CeenJs6-VSCode-Extension
+sha=$(git rev-parse HEAD)
+gh workflow run publish-ceenjs6.yml --repo "$repo" --ref ceen -f source_sha="$sha"
 ```
 
-Inspect the build and publish jobs and the public Marketplace version before
-reporting success. The local `npm run publish` command is available for an
-independently authenticated VSCE session. Never commit credentials.
+For an approved release, use the same reviewed SHA and explicitly enable
+publication.
 
-The project also has its own GitHub build workflow to produce a tested VSIX.
-A future dedicated Entra federated credential for this repository can replace
-the existing publishing entry point without changing the Marketplace identity.
+```sh
+gh workflow run publish-ceenjs6.yml --repo "$repo" --ref ceen -f source_sha="$sha" -F publish=true
+```
+
+Check the publish step and the public [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=yeceen.ceenjs6)
+before reporting a release. The regular build workflow only produces a tested
+VSIX. The local `npm run publish` command requires a separately authenticated
+VSCE session. Never commit credentials.
